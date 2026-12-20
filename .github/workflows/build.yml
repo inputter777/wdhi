@@ -1,0 +1,33 @@
+
+name: Build Windows EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install packages
+        run: |
+          python -m pip install pygame pyinstaller
+
+      - name: Build EXE
+        run: |
+          python -m PyInstaller --clean --onefile --windowed --add-data "files;files" --name wdhi main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: wdhi-windows
+          path: dist/wdhi.exe
